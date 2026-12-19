@@ -6,16 +6,19 @@ export default async function handler(req, res) {
   if (!url || !key) {
     return res.status(500).json({
       success: false,
-      message: "Supabase environment variables missing"
+      message: "Environment variables missing",
+      urlPresent: !!url,
+      keyPresent: !!key
     });
   }
 
   try {
     const response = await fetch(
-      `${url}/auth/v1/settings`,
+      `${url.replace(/\/+$/, "")}/auth/v1/settings`,
       {
         headers: {
-          apikey: key
+          apikey: key,
+          Authorization: `Bearer ${key}`
         }
       }
     );
@@ -24,12 +27,15 @@ export default async function handler(req, res) {
       success: response.ok,
       message: response.ok
         ? "MUBA SHOP Database connected!"
-        : "Database connection failed"
+        : "Supabase rejected the request",
+      status: response.status
     });
+
   } catch (error) {
     return res.status(500).json({
       success: false,
-      message: "Connection error"
+      message: "Connection error",
+      error: error.message
     });
   }
 }
